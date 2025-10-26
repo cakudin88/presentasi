@@ -15,8 +15,8 @@
         /* CSS Kustom untuk Tampilan & Efek */
         body {
             font-family: 'Inter', sans-serif;
-            /* Latar belakang gradien gelap */
-            background: #111827; /* bg-gray-900 */
+            /* Latar belakang cerah (abu-abu sangat muda) */
+            background: #F9FAFB; /* bg-gray-50 */
         }
         
         /* Kontainer slide utama agar pas di layar */
@@ -30,60 +30,177 @@
             overflow: hidden;
         }
 
-        /* Tampilan slide 16:9 */
-        .slide {
-            /* Rasio aspek 16:9 */
+        /* TAMBAH: Wrapper kini memegang dimensi & memotong overflow */
+        #slide-wrapper {
+            position: relative;
+            /* Ambil alih dimensi dari .slide */
             aspect-ratio: 16 / 9;
             width: 90vw;
             max-width: 1000px;
-            /* Desain slide */
-            background: #1F2937; /* bg-gray-800 */
+            
+            /* INI KUNCINYA: Memotong slide yang bergerak */
+            overflow: hidden; 
+            
+            /* Pindahkan style 'frame' ke wrapper */
             border-radius: 0.75rem; /* rounded-xl */
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            border: 1px solid #374151; /* border-gray-700 */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E5E7EB; /* border-gray-200 */
+        }
+
+        /* Tampilan slide 16:9 */
+        .slide {
+            /* DIHAPUS: Rasio aspek 16:9 (Pindah ke wrapper) */
+            /* aspect-ratio: 16 / 9; */
+            /* DIHAPUS: width: 90vw; (Pindah ke wrapper) */
+            /* width: 90vw; */
+            /* DIHAPUS: max-width: 1000px; (Pindah ke wrapper) */
+            /* max-width: 1000px; */
+            
+            /* Desain slide cerah */
+            background: #FFFFFF; /* Putih */
+            
+            /* DIHAPUS: Pindah ke wrapper */
+            /* border-radius: 0.75rem; */ 
+            /* box-shadow: 0 20px 25px -5px ...; */
+            /* border: 1px solid #E5E7EB; */ 
+            
+            /* DIUBAH: Menjadi absolute untuk menumpuk di dalam wrapper */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+
             /* Layout konten di dalam slide */
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 3rem 4rem; /* p-12 md:p-16 */
+            padding: 2.5rem 3.5rem; /* DIKECILKAN: dari 3rem 4rem */
+            /* position: relative; */ /* <- Sudah diubah di atas */
+            
+            /* DIUBAH: dari auto kembali ke hidden (sesuai permintaan "fixed") */
+            overflow: hidden;
+        }
+
+        /* Animasi untuk konten di dalam slide */
+        .content-fade-in > * {
+            animation: contentFadeIn 0.6s ease-out 0.3s backwards;
+        }
+
+        @keyframes contentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animasi untuk Blob Latar Belakang */
+        @keyframes blob {
+            0% {
+                transform: translate(0px, 0px) scale(1);
+            }
+            33% {
+                transform: translate(30px, -50px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+            100% {
+                transform: translate(0px, 0px) scale(1);
+            }
+        }
+
+        /* Gradien overlay untuk gambar kartu */
+        .card-image-overlay {
             position: relative;
-            /* Efek transisi saat ganti slide */
-            animation: fadeIn 0.5s ease-out;
+        }
+        .card-image-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 40%);
+            border-radius: 0.5rem 0.5rem 0 0; /* Menyesuaikan radius kartu */
         }
 
         /* Judul standar untuk slide */
         .slide-title {
-            font-size: 2.25rem; /* text-4xl */
+            font-size: 2rem; /* DIKECILKAN: dari 2.25rem (text-3xl) */
             font-weight: 800; /* font-extrabold */
-            margin-bottom: 2rem; /* mb-8 */
-            /* Efek gradien pada teks judul */
-            background-image: linear-gradient(to right, #60A5FA, #A78BFA); /* from-blue-400 to-purple-400 */
+            margin-bottom: 1.5rem; /* DIKECILKAN: dari 2rem (mb-6) */
+            /* Efek gradien pada teks judul (tetap terlihat bagus di cerah) */
+            background-image: linear-gradient(to right, #3B82F6, #8B5CF6); /* from-blue-500 to-purple-500 */
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
+            /* Jaga agar judul tidak terlalu ke atas */
+            flex-shrink: 0;
         }
 
-        /* Daftar poin */
+        /* Daftar poin (dasar) */
         .slide-list {
-            font-size: 1.25rem; /* text-xl */
-            line-height: 1.75; /* leading-relaxed */
+            font-size: 1.125rem; /* DIKECILKAN: dari 1.25rem (text-lg) */
+            line-height: 1.65; /* DIKECILKAN: dari 1.75 */
             list-style-position: inside;
             space-y: 1rem; /* space-y-4 */
+        }
+        
+        /* Kustomisasi untuk poin-poin (list-disc) */
+        .slide-list.list-disc {
+            list-style: none; /* Hapus bullet default */
+            padding-left: 0.5rem;
+        }
+        
+        .slide-list.list-disc > li {
+            position: relative;
+            padding-left: 2.75rem; /* DIKECILKAN: dari 3rem */
+            margin-bottom: 1rem; /* DIKECILKAN: dari 1.25rem */
+        }
+        
+        /* Buat bullet kustom yang menonjol */
+        .slide-list.list-disc > li::before {
+            content: '➔'; /* Panah sebagai bullet */
+            position: absolute;
+            left: 0.5rem; /* Tetap */
+            top: 0.15rem; /* DIKECILKAN: dari 0.2rem (penyesuaian vertikal) */
+            font-size: 1.125rem; /* DIKECILKAN: dari 1.25rem */
+            line-height: 1;
+            color: #3B82F6; /* text-blue-500 */
+        }
+        
+        /* Sub-list di slide 2 */
+        .slide-list.list-disc > li ul {
+            list-style: disc;
+            list-style-position: inside;
+            margin-left: 1rem; /* Inden sub-list */
+            margin-top: 0.75rem;
+            font-size: 1rem; /* text-base (lebih kecil) */
+            color: #4B5563; /* text-gray-600 */
+        }
+        
+        .slide-list.list-disc > li ul li::before {
+            content: none; /* Hapus bullet kustom dari sub-list */
         }
 
         /* Penanda poin penting */
         .highlight {
             font-weight: 700; /* font-bold */
-            color: #FCD34D; /* text-yellow-300 */
+            color: #CA8A04; /* text-yellow-600 */
         }
         
         /* Penanda poin penting alternatif */
         .highlight-blue {
             font-weight: 700; /* font-bold */
-            color: #93C5FD; /* text-blue-300 */
+            color: #2563EB; /* text-blue-600 */
         }
 
-        /* Badge angka */
+        /* Badge angka (tetap sama, biru terlihat bagus) */
         .highlight-badge {
             display: inline-flex;
             align-items: center;
@@ -100,53 +217,78 @@
 
         /* Tombol Navigasi */
         .nav-button {
-            position: absolute;
-            bottom: 2.5rem; /* bottom-10 */
-            z-index: 10;
-            background-color: rgba(255, 255, 255, 0.1);
+            position: relative; /* DIUBAH: dari absolute menjadi relative */
+            /* bottom: 2.5rem; */ /* DIHAPUS */
+            /* z-index: 10; */ /* DIHAPUS */
+            background-color: rgba(0, 0, 0, 0.05); /* bg-black/5 */
             border-radius: 9999px; /* rounded-full */
             width: 3.5rem; /* w-14 */
             height: 3.5rem; /* h-14 */
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #374151; /* text-gray-700 */
+            border: 1px solid rgba(0, 0, 0, 0.08);
             transition: all 0.2s ease-in-out;
         }
         
         .nav-button:hover {
-            background-color: rgba(255, 255, 255, 0.2);
+            background-color: rgba(0, 0, 0, 0.1); /* bg-black/10 */
             transform: scale(1.1);
         }
         
         .nav-button:disabled {
-            opacity: 0.3;
+            opacity: 0.4;
             cursor: not-allowed;
         }
         
         #prev-button {
-            left: 2.5rem; /* left-10 */
+            /* left: 2.5rem; */ /* DIHAPUS */
         }
         
         #next-button {
-            right: 2.5rem; /* right-10 */
+            /* right: 2.5rem; */ /* DIHAPUS */
         }
         
-        /* Animasi Fade-in */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+        /* HAPUS: Animasi Fade-in lama */
+        /* @keyframes fadeIn { ... } */
+
+        /* TAMBAH: Animasi Transisi Slide Baru */
+        @keyframes slideInFromRight {
+            from { transform: translateX(100%); opacity: 0.8; }
+            to { transform: translateX(0); opacity: 1; }
         }
+        .slide-in-from-right {
+            animation: slideInFromRight 0.4s ease-out;
+        }
+
+        @keyframes slideOutToLeft {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0.8; }
+        }
+        .slide-out-to-left {
+            animation: slideOutToLeft 0.4s ease-out;
+        }
+
+        @keyframes slideInFromLeft {
+            from { transform: translateX(-100%); opacity: 0.8; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .slide-in-from-left {
+            animation: slideInFromLeft 0.4s ease-out;
+        }
+
+        @keyframes slideOutToRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0.8; }
+        }
+        .slide-out-to-right {
+            animation: slideOutToRight 0.4s ease-out;
+        }
+
     </style>
 </head>
-<body class="bg-gray-900 text-gray-100">
+<body class="bg-gray-50 text-gray-900">
 
     <main id="presentation-container">
         
@@ -154,130 +296,190 @@
         <div id="slide-wrapper" class="relative">
 
             <!-- Slide 1: Judul -->
-            <div id="slide-0" class="slide flex-col items-center justify-center text-center">
-                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-6 leading-tight">
-                    Praktik Baik: Mengajar Koding & AI di Fase D
-                </h1>
-                <p class="text-2xl md:text-3xl text-gray-300 mb-12">
-                    Tiga Pendekatan Interaktif untuk Siswa SMP
-                </p>
-                <div class="absolute bottom-16">
-                    <p class="text-2xl font-medium">Akhmad Samsudin, S.Kom</p>
-                    <p class="text-xl text-gray-400 mt-1">UPT SMP Negeri 1 Pasuruan</p>
+            <div id="slide-0" class="slide flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <!-- Blob Animasi Latar Belakang -->
+                <div class="absolute top-0 -left-1/4 w-72 h-72 md:w-96 md:h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+                <div class="absolute bottom-0 -right-1/4 w-72 h-72 md:w-96 md:h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob" style="animation-delay: 2s;"></div>
+                
+                <!-- Konten Teks (di atas blob) -->
+                <div class="relative z-10 content-fade-in">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent mb-6 leading-tight">
+                        Praktik Baik: Mengajar Koding & AI di Fase D
+                    </h1>
+                    <p class="text-2xl md:text-3xl text-gray-700 mb-12">
+                        Tiga Pendekatan Interaktif untuk Siswa SMP
+                    </p>
+                </div>
+                <!-- Info Author di bawah -->
+                <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-center z-10">
+                    <p class="text-xl font-medium text-gray-800">Akhmad Samsudin, S.Kom</p>
+                    <p class="text-lg text-gray-600 mt-1">UPT SMP Negeri 1 Pasuruan</p>
                 </div>
             </div>
 
             <!-- Slide 2: Latar Belakang & Tantangan -->
-            <div id="slide-1" class="slide hidden">
+            <div id="slide-1" class="slide hidden bg-gray-50/50"> <!-- Latar belakang sedikit berbeda -->
                 <h2 class="slide-title">Latar Belakang & Tantangan</h2>
-                <ul class="slide-list list-disc space-y-6">
-                    <li><strong class="highlight-blue">Konteks:</strong> Tuntutan Kurikulum Nasional untuk materi Koding & Kecerdasan Artifisial (KKA).</li>
-                    <li><strong class="highlight-blue">Tantangan:</strong>
-                        <ul class="list-disc list-inside ml-6 mt-3 space-y-3">
-                            <li>Bagaimana membuat materi Koding (logika, algoritma) yang abstrak menjadi <span class="highlight">konkret</span>?</li>
-                            <li>Bagaimana mengenalkan AI (*prompt engineering*) agar <span class="highlight">mudah dipahami</span> dan <span class="highlight">menarik</span> bagi siswa?</li>
-                        </ul>
-                    </li>
-                    <li><strong class="highlight-blue">Solusi:</strong> Implementasi 3 (tiga) On The Job Training (OJT) dengan fokus pada praktik langsung.</li>
-                </ul>
+                <div class="w-full max-w-4xl mx-auto content-fade-in">
+                    <!-- Poin-poin -->
+                    <ul class="slide-list list-disc space-y-6">
+                        <li><strong class="highlight-blue">Konteks:</strong> Tuntutan Kurikulum Nasional untuk materi Koding & Kecerdasan Artifisial (KKA).</li>
+                        <li><strong class="highlight-blue">Tantangan:</strong>
+                            <ul class="list-disc list-inside ml-8 mt-3 space-y-2 text-base text-gray-600">
+                                <li>Bagaimana membuat materi Koding (logika, algoritma) yang abstrak menjadi <span class="highlight font-semibold">konkret</span>?</li>
+                                <li>Bagaimana mengenalkan AI (*prompt engineering*) agar <span class="highlight font-semibold">mudah dipahami</span> dan <span class="highlight font-semibold">menarik</span> bagi siswa?</li>
+                            </ul>
+                        </li>
+                        <li><strong class="highlight-blue">Solusi:</strong> Implementasi 3 (tiga) On The Job Training (OJT) dengan fokus pada praktik langsung.</li>
+                    </ul>
+                    <!-- Gambar (Dihilangkan dari layout grid) -->
+                </div>
             </div>
 
             <!-- Slide 3: Tiga Praktik Baik -->
             <div id="slide-2" class="slide hidden">
                 <h2 class="slide-title">Tiga Praktik Baik yang Diterapkan</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 content-fade-in">
                     <!-- OJT 1 -->
-                    <div class="bg-gray-700/50 p-6 rounded-lg border border-gray-600 shadow-lg">
-                        <h3 class="font-bold text-xl text-blue-300 mb-3">OJT 1: Koding (Game)</h3>
-                        <p class="text-lg"><strong class="highlight-blue">Praktik Baik:</strong> Pembelajaran berbasis proyek (*project-based learning*). Siswa langsung <strong class="highlight">membuat produk</strong> (game).</p>
-                        <p class="text-lg mt-3"><strong class="text-gray-400">Hasil:</strong> Siswa memahami logika, kondisi, dan *debugging* secara praktis.</p>
+                    <div class="bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
+                        <div class="h-40 w-full bg-cover bg-center card-image-overlay" style="background-image: url('https://placehold.co/400x200/22C55E/FFFFFF?text=Game+(OJT+1)')" title="Koding Game OJT 1"></div>
+                        <div class="p-5"> <!-- DIKECILKAN: dari p-6 -->
+                            <!-- Icon untuk Game/Koding -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                            </svg>
+                            <h3 class="font-bold text-xl text-gray-800 mb-3">OJT 1: Koding (Game)</h3> <!-- DIKECILKAN: dari text-2xl -->
+                            <p class="text-base text-green-700 font-semibold">Praktik Baik: <span class="font-normal text-gray-700">*Project-based learning*. Siswa langsung membuat produk (game).</span></p> <!-- DIKECILKAN: dari text-lg -->
+                            <p class="text-base mt-2 text-gray-600">Hasil: <span class="font-normal">Siswa memahami logika, kondisi, dan *debugging* secara praktis.</span></p> <!-- DIKECILKAN: dari text-lg -->
+                        </div>
                     </div>
                     <!-- OJT 2 -->
-                    <div class="bg-gray-700/50 p-6 rounded-lg border border-gray-600 shadow-lg">
-                        <h3 class="font-bold text-xl text-blue-300 mb-3">OJT 2: AI Generatif (Art)</h3>
-                        <p class="text-lg"><strong class="highlight-blue">Praktik Baik:</strong> Menggunakan *Problem Based Learning* (PBL) dan rasa ingin tahu siswa.</p>
-                        <p class="text-lg mt-3"><strong class="text-gray-400">Hasil:</strong> Antusiasme siswa tinggi, belajar *prompting* efektif untuk karya visual.</p>
+                    <div class="bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
+                        <div class="h-40 w-full bg-cover bg-center card-image-overlay" style="background-image: url('https://placehold.co/400x200/8B5CF6/FFFFFF?text=AI+Art+(OJT+2)')" title="AI Art OJT 2"></div>
+                        <div class="p-5"> <!-- DIKECILKAN: dari p-6 -->
+                            <!-- Icon untuk Art/AI Generatif -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-purple-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.536L15.232 5.232z" />
+                            </svg>
+                            <h3 class="font-bold text-xl text-gray-800 mb-3">OJT 2: AI Generatif (Art)</h3> <!-- DIKECILKAN: dari text-2xl -->
+                            <p class="text-base text-purple-700 font-semibold">Praktik Baik: <span class="font-normal text-gray-700">*Problem Based Learning* (PBL) dan rasa ingin tahu siswa.</span></p> <!-- DIKECILKAN: dari text-lg -->
+                            <p class="text-base mt-2 text-gray-600">Hasil: <span class="font-normal">Antusiasme siswa tinggi, belajar *prompting* efektif untuk karya visual.</span></p> <!-- DIKECILKAN: dari text-lg -->
+                        </div>
                     </div>
                     <!-- OJT 3 -->
-                    <div class="bg-gray-700/50 p-6 rounded-lg border border-gray-600 shadow-lg">
-                        <h3 class="font-bold text-xl text-blue-300 mb-3">OJT 3: AI Chatbot (Persona)</h3>
-                        <p class="text-lg"><strong class="highlight-blue">Praktik Baik:</strong> Gamifikasi konsep. Mengubah *prompt engineering* menjadi aktivitas "memberi peran" (Bajak Laut, Alien).</p>
-                        <p class="text-lg mt-3"><strong class="text-gray-400">Hasil:</strong> Konsep AI kompleks menjadi mudah dipahami.</p>
+                    <div class="bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
+                        <div class="h-40 w-full bg-cover bg-center card-image-overlay" style="background-image: url('https://placehold.co/400x200/EC4899/FFFFFF?text=AI+Chatbot+(OJT+3)')" title="AI Chatbot OJT 3"></div>
+                        <div class="p-5"> <!-- DIKECILKAN: dari p-6 -->
+                            <!-- Icon untuk Chatbot -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-pink-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            <h3 class="font-bold text-xl text-gray-800 mb-3">OJT 3: AI Chatbot (Persona)</h3> <!-- DIKECILKAN: dari text-2xl -->
+                            <p class="text-base text-pink-700 font-semibold">Praktik Baik: <span class="font-normal text-gray-700">Gamifikasi konsep. Mengubah *prompt engineering* menjadi "memberi peran".</span></p> <!-- DIKECILKAN: dari text-lg -->
+                            <p class="text-base mt-2 text-gray-600">Hasil: <span class="font-normal">Konsep AI kompleks menjadi mudah dipahami.</span></p> <!-- DIKECILKAN: dari text-lg -->
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 4: Temuan Kunci -->
-            <div id="slide-3" class="slide hidden">
+            <div id="slide-3" class="slide hidden bg-gray-50/50"> <!-- Latar belakang sedikit berbeda -->
                 <h2 class="slide-title">Temuan Kunci & "Aha!" Moments</h2>
-                <ul class="slide-list text-xl md:text-2xl space-y-8">
-                    <li class="flex items-center">
-                        <span class="highlight-badge">1</span>
-                        <div><strong class="highlight">Antusiasme adalah Pemicu:</strong> Siswa *sangat* tertarik pada AI Generatif. Ini adalah "pintu masuk" yang bagus.</div>
-                    </li>
-                    <li class="flex items-center">
-                        <span class="highlight-badge">2</span>
-                        <div><strong class="highlight">"Praktik Langsung" adalah Kunci:</strong> Siswa belajar efektif saat mereka mencoba sendiri (*hands-on*).</div>
-                    </li>
-                    <li class="flex items-center">
-                        <span class="highlight-badge">3</span>
-                        <div><strong class="highlight">Jangan Takut Gagal (Debugging):</strong> Proses mencari kesalahan & mencoba *prompt* berulang kali adalah inti pembelajaran.</div>
-                    </li>
-                </ul>
+                <div class="w-full max-w-4xl mx-auto content-fade-in">
+                    <!-- Poin Temuan -->
+                    <ul class="space-y-4"> <!-- DIKECILKAN: dari space-y-6 -->
+                        <li class="flex items-start p-4 bg-white rounded-xl shadow-md border border-gray-200"> <!-- DIKECILKAN: dari p-5 -->
+                            <span class="highlight-badge mt-1">1</span>
+                            <div>
+                                <strong class="highlight text-lg">Antusiasme adalah Pemicu:</strong> <!-- DIKECILKAN: dari text-xl -->
+                                <p class="text-base text-gray-700 mt-1">Siswa *sangat* tertarik pada AI Generatif. Ini adalah "pintu masuk" yang bagus.</p> <!-- DIKECILKAN: dari text-lg -->
+                            </div>
+                        </li>
+                        <li class="flex items-start p-4 bg-white rounded-xl shadow-md border border-gray-200"> <!-- DIKECILKAN: dari p-5 -->
+                            <span class="highlight-badge mt-1">2</span>
+                            <div>
+                                <strong class="highlight text-lg">"Praktik Langsung" adalah Kunci:</strong> <!-- DIKECILKAN: dari text-xl -->
+                                <p class="text-base text-gray-700 mt-1">Siswa belajar efektif saat mereka mencoba sendiri (*hands-on*).</p> <!-- DIKECILKAN: dari text-lg -->
+                            </div>
+                        </li>
+                        <li class="flex items-start p-4 bg-white rounded-xl shadow-md border border-gray-200"> <!-- DIKECILKAN: dari p-5 -->
+                            <span class="highlight-badge mt-1">3</span>
+                            <div>
+                                <strong class="highlight text-lg">Jangan Takut Gagal (Debugging):</strong> <!-- DIKECILKAN: dari text-xl -->
+                                <p class="text-base text-gray-700 mt-1">Proses mencari kesalahan & mencoba *prompt* berulang kali adalah inti pembelajaran.</p> <!-- DIKECILKAN: dari text-lg -->
+                            </div>
+                        </li>
+                    </ul>
+                    <!-- Gambar "Aha" (Dihilangkan untuk layout yg lebih bersih) -->
+                </div>
             </div>
 
             <!-- Slide 5: Dampak & Refleksi -->
             <div id="slide-4" class="slide hidden">
                 <h2 class="slide-title">Dampak & Refleksi</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 content-fade-in"> <!-- DIKECILKAN: dari gap-8 -->
                     <!-- Refleksi -->
-                    <div class_="bg-gray-700/30 p-6 rounded-lg">
-                        <h3 class="text-3xl font-bold text-red-400 mb-4">Refleksi (Kekurangan)</h3>
-                        <ul class="list-disc list-inside space-y-3 text-xl">
+                    <div class="bg-red-50 p-5 rounded-lg border border-red-200 shadow-md"> <!-- DIKECILKAN: dari p-6 -->
+                        <h3 class="text-xl font-bold text-red-600 mb-4 flex items-center gap-3"> <!-- DIKECILKAN: dari text-2xl -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            Refleksi (Kekurangan)
+                        </h3>
+                        <ul class="slide-list list-disc space-y-3"> <!-- <-- Saya hapus 'text-lg' dari sini -->
                             <li>Perlu asesmen formatif yang lebih mendalam (bukan hanya mengukur antusiasme).</li>
                             <li>Guru harus mendorong kemandirian siswa agar tidak selalu bergantung pada arahan.</li>
                         </ul>
                     </div>
                     <!-- Dampak -->
-                    <div class="bg-gray-700/30 p-6 rounded-lg">
-                        <h3 class="text-3xl font-bold text-green-400 mb-4">Dampak (Keberhasilan)</h3>
-                        <ul class="list-disc list-inside space-y-3 text-xl">
-                            <li>Peningkatan signifikan pada <strong class="text-green-300">kompetensi digital & pedagogis guru</strong>.</li>
-                            <li>Guru kini <strong class="text-green-300">siap dan percaya diri</strong> mengimplementasikan KKA.</li>
+                    <div class="bg-green-50 p-5 rounded-lg border border-green-200 shadow-md"> <!-- DIKECILKAN: dari p-6 -->
+                        <h3 class="text-xl font-bold text-green-600 mb-4 flex items-center gap-3"> <!-- DIKECILKAN: dari text-2xl -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Dampak (Keberhasilan)
+                        </h3>
+                        <ul class="slide-list list-disc space-y-3"> <!-- <-- Saya hapus 'text-lg' dari sini -->
+                            <li>Peningkatan signifikan pada <strong class="text-green-700">kompetensi digital & pedagogis guru</strong>.</li>
+                            <li>Guru kini <strong class="text-green-700">siap dan percaya diri</strong> mengimplementasikan KKA.</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 6: Penutup -->
-            <div id="slide-5" class="slide hidden flex-col items-center justify-center text-center">
-                <h2 class="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-10">
-                    Terima Kasih
-                </h2>
-                <p class="text-2xl md:text-3xl text-gray-300 italic">
-                    "Siap Mengimplementasikan Pembelajaran KKA yang Relevan dan Bermakna."
-                </p>
+            <div id="slide-5" class="slide hidden flex-col items-center justify-center text-center bg-gradient-to-r from-blue-50 to-purple-50"> <!-- Latar belakang gradien lembut -->
+                <div class="content-fade-in">
+                    <h2 class="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent mb-10">
+                        Terima Kasih
+                    </h2>
+                    <p class="text-2xl md:text-3xl text-gray-700 italic">
+                        "Siap Mengimplementasikan Pembelajaran KKA yang Relevan dan Bermakna."
+                    </p>
+                </div>
             </div>
 
         </div>
 
         <!-- Kontrol Navigasi -->
-        <div class="w-full max-w-4xl relative mt-4">
+        <!-- DIUBAH: Menggunakan Flexbox agar rapi dan tidak tumpang tindih -->
+        <div class="w-full max-w-4xl flex justify-between items-center mt-4 px-4 md:px-0">
             <!-- Tombol Mundur -->
             <button id="prev-button" class="nav-button">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0, 0, 24, 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
             
             <!-- Nomor Slide -->
-            <div id="slide-counter" class="absolute bottom-12 left-1/2 -translate-x-1/2 text-gray-400 text-lg font-medium">
+            <!-- DIPINDAH: Ke tengah container flex -->
+            <div id="slide-counter" class="text-gray-600 text-lg font-medium">
                 Slide 1 / 6
             </div>
 
             <!-- Tombol Maju -->
             <button id="next-button" class="nav-button">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0, 0, 24, 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
@@ -297,16 +499,46 @@
             const totalSlides = slides.length;
 
             // Fungsi untuk menampilkan slide
-            function showSlide(slideIndex) {
-                // Sembunyikan semua slide
-                slides.forEach((slide, index) => {
-                    slide.classList.add('hidden');
-                });
+            function showSlide(slideIndex, oldIndex = -1) {
+                
+                // Logika untuk transisi animasi
+                if (oldIndex !== -1) {
+                    const oldSlide = document.getElementById(`slide-${oldIndex}`);
+                    const newSlide = document.getElementById(`slide-${slideIndex}`);
+                    const direction = slideIndex > oldIndex ? 'next' : 'prev';
 
-                // Tampilkan slide yang aktif
-                const activeSlide = document.getElementById(`slide-${slideIndex}`);
-                if (activeSlide) {
-                    activeSlide.classList.remove('hidden');
+                    if (!oldSlide || !newSlide) return;
+
+                    // Tentukan kelas animasi
+                    const outClass = (direction === 'next') ? 'slide-out-to-left' : 'slide-out-to-right';
+                    const inClass = (direction === 'next') ? 'slide-in-from-right' : 'slide-in-from-left';
+
+                    // Tampilkan slide baru dan terapkan animasi
+                    newSlide.classList.remove('hidden');
+                    newSlide.classList.add(inClass);
+                    
+                    // Terapkan animasi ke slide lama
+                    oldSlide.classList.add(outClass);
+
+                    // Hapus kelas setelah animasi selesai
+                    oldSlide.addEventListener('animationend', () => {
+                        oldSlide.classList.add('hidden');
+                        oldSlide.classList.remove(outClass);
+                    }, { once: true });
+
+                    newSlide.addEventListener('animationend', () => {
+                        newSlide.classList.remove(inClass);
+                    }, { once: true });
+
+                } else {
+                    // Logika awal (saat load pertama kali)
+                    slides.forEach((slide, index) => {
+                        slide.classList.add('hidden');
+                    });
+                    const activeSlide = document.getElementById(`slide-${slideIndex}`);
+                    if (activeSlide) {
+                        activeSlide.classList.remove('hidden');
+                    }
                 }
 
                 // Update nomor slide
@@ -322,16 +554,18 @@
             // Event listener untuk tombol 'next'
             nextButton.addEventListener('click', () => {
                 if (currentSlide < totalSlides - 1) {
+                    const oldIndex = currentSlide; // Simpan index lama
                     currentSlide++;
-                    showSlide(currentSlide);
+                    showSlide(currentSlide, oldIndex); // Kirim index lama dan baru
                 }
             });
 
             // Event listener untuk tombol 'prev'
             prevButton.addEventListener('click', () => {
                 if (currentSlide > 0) {
+                    const oldIndex = currentSlide; // Simpan index lama
                     currentSlide--;
-                    showSlide(currentSlide);
+                    showSlide(currentSlide, oldIndex); // Kirim index lama dan baru
                 }
             });
 
@@ -340,18 +574,22 @@
                 if (e.key === 'ArrowRight') {
                     // Mencegah error jika menekan tombol saat nonaktif
                     if (!nextButton.disabled) {
-                        nextButton.click();
+                        const oldIndex = currentSlide;
+                        currentSlide++;
+                        showSlide(currentSlide, oldIndex);
                     }
                 } else if (e.key === 'ArrowLeft') {
                     // Mencegah error jika menekan tombol saat nonaktif
                     if (!prevButton.disabled) {
-                        prevButton.click();
+                        const oldIndex = currentSlide;
+                        currentSlide--;
+                        showSlide(currentSlide, oldIndex);
                     }
                 }
             });
 
             // Tampilkan slide pertama saat halaman dimuat
-            showSlide(currentSlide);
+            showSlide(currentSlide, -1); // -1 menandakan load awal
         });
     </script>
 
